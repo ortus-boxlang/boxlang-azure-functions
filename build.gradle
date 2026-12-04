@@ -385,24 +385,16 @@ shadowJar.finalizedBy( buildTestZip )
  * META-INF/maven and scanners cannot see the bundled dependencies. Test dependencies are excluded.
  * Output: build/sbom/boxlang-azure-functions-{version}.cdx.json
  */
-// Plugin 3.x: per-project BOM is cyclonedxDirectBom, cyclonedxBom aggregates it and writes the final file.
 tasks.named( "cyclonedxDirectBom" ) {
 	includeConfigs = [ "runtimeClasspath" ]
 	projectType = org.cyclonedx.model.Component.Type.LIBRARY
 	schemaVersion = org.cyclonedx.Version.VERSION_16
 	includeLicenseText = false
-}
-
-tasks.named( "cyclonedxBom" ) {
-	projectType = org.cyclonedx.model.Component.Type.LIBRARY
-	schemaVersion = org.cyclonedx.Version.VERSION_16
-	includeLicenseText = false
 	jsonOutput = layout.buildDirectory.file( "sbom/${project.name}-${version}.cdx.json" )
-	xmlOutput = layout.buildDirectory.file( "sbom/${project.name}-${version}.cdx.xml" )
 }
 
 task buildMainZip( type: Zip ) {
-	dependsOn cyclonedxBom
+	dependsOn cyclonedxDirectBom
 	archiveFileName = "${project.name}-${version}.zip"
 	from 'src/main/resources/Lambda.bx'
 	// Include all .bx files from resources for URI routing
